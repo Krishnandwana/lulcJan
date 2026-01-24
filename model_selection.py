@@ -91,7 +91,7 @@ if __name__ == "__main__":
     print("=" * 70)
     print("MODEL SELECTION FOR LULC PREDICTION")
     print("=" * 70)
-    print("Predicting 2020 with selected features from feature_selection.py")
+    print("Predicting 2023 with selected features from feature_selection.py")
     print("=" * 70 + "\n")
     
     # Load feature selection results
@@ -105,7 +105,7 @@ if __name__ == "__main__":
     print(f"Loaded: {df.shape}\n")
     
     # Define parameters
-    target_year = 2020
+    target_year = 2023
     models = get_models()
     
     all_results = []

@@ -117,7 +117,7 @@ if __name__ == "__main__":
     print("=" * 70)
     print("FEATURE SELECTION FOR LULC PREDICTION")
     print("=" * 70)
-    print("Using best year combination to predict 2020")
+    print("Using best year combination to predict 2023")
     print("=" * 70 + "\n")
     
     # Load data
@@ -127,8 +127,8 @@ if __name__ == "__main__":
     
     # Define parameters
     indices = ['NDVI', 'NDWI', 'NDBI', 'BAEI', 'MI', 'UI']
-    train_years = [2013, 2014, 2015, 2016, 2017, 2018, 2019]  # Use all years
-    target_year = 2020
+    train_years = [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]  # Use all years
+    target_year = 2023
     
     all_results = []
     

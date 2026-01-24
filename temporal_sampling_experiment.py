@@ -193,7 +193,7 @@ if __name__ == "__main__":
     print("=" * 70)
     print("TEMPORAL SAMPLING STRATEGY EXPERIMENT")
     print("=" * 70)
-    print("Objective: Predict 2020 using different combinations of 2013-2019")
+    print("Objective: Predict 2023 using different combinations of 2013-2022")
     print("=" * 70 + "\n")
     
     # Load data
@@ -201,8 +201,8 @@ if __name__ == "__main__":
     
     # Define indices and years
     indices = ['NDVI', 'NDWI', 'NDBI', 'BAEI', 'MI', 'UI']
-    all_years = [2013, 2014, 2015, 2016, 2017, 2018, 2019]
-    target_year = 2020
+    all_years = [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
+    target_year = 2023
     
     # Test with different models
     for model_name, model_type in [('Gradient Boosting', 'gb'), ('Random Forest', 'rf'), ('Ridge', 'ridge')]:
