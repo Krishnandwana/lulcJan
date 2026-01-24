@@ -1,7 +1,7 @@
-# LULC Prediction Experiment - January 14, 2026
+# LULC Prediction Experiment - January 24, 2026
 
 ## 🎯 Objective
-Evaluate different temporal sampling strategies and select optimal features/models for predicting 2020 LULC indices using historical data (2013-2019).
+Evaluate different temporal sampling strategies and select optimal features/models for predicting 2023 LULC indices using historical data (2013-2022).
 
 **Key Research Questions**:
 1. What's the optimal temporal sampling strategy?
