@@ -30,7 +30,7 @@ python temporal_sampling_experiment.py
 - Tests 5 different year sampling strategies
 - Evaluates with 3 different models (GB, RF, Ridge)
 - Uses 50,000 samples for faster execution
-- Predicts 2020 values using 2013-2019 data
+- Predicts 2023 values using 2013-2022 data
 
 **Output Files**:
 - `temporal_sampling_results_gb.csv` - Gradient Boosting results
@@ -43,7 +43,7 @@ python feature_selection.py
 ```
 
 **What it does**:
-- Creates 13 features per index (7 years + 6 statistical/temporal)
+- Creates 16 features per index (10 years + 6 statistical/temporal)
 - Applies 5 feature selection methods
 - Uses consensus voting to select top 8 features
 - Saves selected features for each index
@@ -76,36 +76,36 @@ python model_selection.py
 ```
 Strategy               | Years Used        | Num Years | Avg R²
 -----------------------|-------------------|-----------|--------
-All Years              | 2013-2019         | 7         | 0.0065
-Alternate (2014 start) | 2014,2016,2018    | 3         | 0.0101 ⭐
-Early 3 Years          | 2013,2014,2015    | 3         | 0.0101 ⭐
-Recent 3 Years         | 2017,2018,2019    | 3         | -0.0108 ❌
-Every 3rd (2013 start) | 2013,2016,2019    | 3         | -0.0072
+All Years              | 2013-2022         | 10        | 0.0024 ⭐
+Alternate (2013 start) | 2013,2015,...2021 | 5         | 0.0008
+Alternate (2014 start) | 2014,2016,...2022 | 5         | 0.0003
+Recent 3 Years         | 2020,2021,2022    | 3         | -0.0001
+Early 3 Years          | 2013,2014,2015    | 3         | 0.0012
 ```
 
 **Key Findings**:
-- ✅ **Using fewer years (3) can perform BETTER than all years (7)**
-- ✅ **Early years (2013-2015) outperform recent years (2017-2019)**
-- ✅ **Alternate years (2014,2016,2018) achieve best results**
-- ❌ Recent years alone are WORST predictors
-- 💡 **Implication**: Can reduce data collection costs by ~60% without losing accuracy
+- ✅ **Using all 10 years (2013-2022) provides best results**
+- ✅ **Early years (2013-2015) outperform recent years (2020-2022)**
+- ⚠️ **Overall R² very low (~0.002-0.007)** - limited temporal predictability
+- ❌ Recent years alone perform worst (negative R²)
+- 💡 **Implication**: Temporal patterns alone are weak predictors for 2023
 
 **Visualization**:
 ```
 R² Score by Strategy (Gradient Boosting):
 ┌────────────────────────────────────────┐
-│ Alternate (2014)  ████████ 0.0101     │
-│ Early 3 Years     ████████ 0.0101     │
-│ All Years         ██████   0.0065     │
-│ Every 3rd (2013)  ███     -0.0072     │
-│ Recent 3 Years    █       -0.0108     │
+│ All Years         ████████ 0.0024     │
+│ Early 3 Years     ████     0.0012     │
+│ Alternate (2013)  ██       0.0008     │
+│ Alternate (2014)  █        0.0003     │
+│ Recent 3 Years    █       -0.0001     │
 └────────────────────────────────────────┘
 ```
 
 ### 2. Feature Selection Results
 
-**Features Available**: 13 per index
-- 7 year values (2013-2019)
+**Features Available**: 16 per index
+- 10 year values (2013-2022)
 - 5 statistical (mean, std, min, max, range)
 - 1 temporal (trend)
 
@@ -124,17 +124,18 @@ Range               | 5/6       | NDVI_range
 
 **Selected Features by Index**:
 
-**NDVI** (8 features): `std, trend, max, 2014, 2017, min, range, 2013`  
-**NDWI** (8 features): `trend, min, range, 2014, std, 2013, 2015, 2017`  
-**NDBI** (8 features): `std, range, 2014, 2013, 2015, 2018, 2019, max`  
-**BAEI** (8 features): `trend, 2014, mean, std, 2017, range, max, 2015` ⭐ Best  
-**MI** (8 features): `std, range, min, 2014, 2013, 2015, 2019, mean`  
-**UI** (8 features): `2014, trend, mean, std, 2015, 2016, 2019, 2017`
+**NDVI** (8 features): `mean, 2022, 2016, 2013, 2019, 2018, max, 2021`  
+**NDWI** (8 features): `mean, 2013, 2019, 2022, 2018, 2016, range, min` ⭐ Best  
+**NDBI** (8 features): `std, 2013, max, range, 2021, 2016, 2014, 2018`  
+**BAEI** (8 features): `std, mean, range, 2014, 2017, 2020, 2019, 2016`  
+**MI** (8 features): `std, min, range, 2013, 2021, 2016, 2014, 2020`  
+**UI** (8 features): `trend, std, 2022, mean, 2021, 2015, 2014, max`
 
 **Key Findings**:
-- ✅ **2014 appears in ALL 6 indices** - Critical year
-- ✅ **Standard deviation always selected** - Variability matters
-- ✅ **Trend (temporal change) highly important** (5/6 indices)
+- ✅ **Mean/std appear in most indices** - Statistical features important
+- ✅ **Recent years (2021-2022) frequently selected** - Near-term patterns matter
+- ✅ **Range selected in 4/6 indices** - Variability is informative
+- ✅ **2013 appears in 4/6 indices** - Baseline year important
 - 💡 **Consensus across 5 methods** increases confidence
 
 ### 3. Model Selection Results
@@ -145,45 +146,47 @@ Range               | 5/6       | NDVI_range
 ```
 Index | Best Model         | R² Score | MAE    | RMSE
 ------|-------------------|----------|--------|--------
-BAEI  | Gradient Boosting | 0.0341   | 0.0122 | 0.0159 ⭐ Best
-UI    | XGBoost           | 0.0113   | 0.0066 | 0.0090
-NDVI  | Random Forest     | 0.0096   | 0.0094 | 0.0130
-NDBI  | Random Forest     | 0.0084   | 0.0073 | 0.0109
-MI    | Random Forest     | 0.0083   | 0.0073 | 0.0109
-NDWI  | XGBoost           | 0.0069   | 0.0057 | 0.0079 ❌ Worst
+NDWI  | Ridge             | 0.0044   | 0.0299 | 0.0413 ⭐ Best
+NDVI  | Ridge             | 0.0028   | 0.0299 | 0.0413
+UI    | Ridge             | 0.0019   | 0.0310 | 0.0468
+NDBI  | Ridge             | 0.0018   | 0.0317 | 0.0431
+MI    | Ridge             | 0.0018   | 0.0317 | 0.0431
+BAEI  | Ridge             | 0.0016   | 0.0579 | 0.0794 ❌ Worst
 ------|-------------------|----------|--------|--------
-Avg   |                   | 0.0131   | 0.0081 | 0.0111
+Avg   |                   | 0.0024   | 0.0354 | 0.0492
 ```
 
 **Model Performance Ranking** (Average R² across all indices):
 ```
-1. Gradient Boosting    0.0175  ████████
-2. XGBoost             0.0163  ████████
-3. Random Forest       0.0158  ███████
-4. Extra Trees         0.0152  ███████
-5. Decision Tree       0.0140  ███████
-6. Ridge/Linear        0.0077  ████
-7. Lasso/ElasticNet   -0.0001  █
-8. MLP                -0.0376  
-9. KNN                -0.4584
-10. SVR               -16.50   ❌ Worst
+1. Ridge/Linear        0.0024  ████████
+2. Gradient Boosting   0.0002  ███
+3. Extra Trees        -0.0035  ██
+4. Random Forest      -0.0567  █
+5. Lasso/ElasticNet   -0.0001  █
+6. XGBoost            -0.0243  
+7. Decision Tree      -0.0458
+8. MLP                -0.1355
+9. KNN                -0.1894
+10. AdaBoost          -0.7172
+11. SVR               -0.7388  ❌ Worst
 ```
 
 **Key Findings**:
-- ✅ **Tree-based ensemble methods dominate** (GB, XGBoost, RF)
-- ✅ **BAEI most predictable** (3.41% R²) - Built-up index
-- ✅ **Gradient Boosting wins** on average
-- ❌ Linear models too simple (< 1% R²)
-- ❌ SVR, KNN, MLP perform poorly (negative R²)
+- ✅ **Ridge Regression performs best** across all indices
+- ✅ **NDWI most predictable** (0.44% R²) - Water index
+- ⚠️ **Very low R² overall** (< 0.5%) - weak temporal signal
+- ❌ Complex models (RF, GB, XGBoost) overfit - negative R²
+- ❌ SVR, KNN, AdaBoost, MLP perform very poorly
 
 **Visualization**:
 ```
 R² by Model Category:
 ┌─────────────────────────────────────────┐
-│ Ensemble (GB/XGB/RF) ████████ 0.0165   │
-│ Linear (Ridge/LR)    ██       0.0077   │
-│ Deep Learning (MLP)  █       -0.0376   │
-│ Instance (KNN/SVR)              -8.54   │
+│ Linear (Ridge/LR)    ████████ 0.0024   │
+│ Gradient Boosting    ███      0.0002   │
+│ Ensemble (RF/ET/XGB) █       -0.0282   │
+│ Deep Learning (MLP)           -0.1355   │
+│ Instance (KNN/SVR)            -0.4641   │
 └─────────────────────────────────────────┘
 ```
 
@@ -200,27 +203,30 @@ R² by Model Category:
 ### What We Found
 
 **1. Temporal Patterns**
-- Early years (2013-2015) predict 2020 better than recent years
-- Can use 3 years instead of 7 without losing accuracy
-- Year 2014 is most informative across all indices
+- Using all 10 years (2013-2022) provides marginally best results
+- Overall temporal predictability very weak (R² < 0.7%)
+- Early years slightly outperform recent years
+- High year-to-year variability limits prediction accuracy
 
 **2. Features**
-- Statistical variability (std, range) more important than raw values
-- Temporal trend captures useful signal
-- Only need 8 out of 13 features
+- Statistical aggregates (mean, std, range) more important than individual years
+- Recent years (2021-2022) and baseline year (2013) frequently selected
+- Only need 8 out of 16 features
+- 50% reduction in features with minimal performance loss
 
 **3. Models**
-- Gradient Boosting optimal for LULC prediction
-- Tree-based methods handle non-linearity well
-- Complex models (SVR, MLP) overfit on limited data
+- Simple Ridge Regression outperforms all complex models
+- Tree-based ensembles (RF, GB, XGBoost) overfit - negative R²
+- Linear relationship captures what little signal exists
+- Complex models add noise rather than improving predictions
 
 ### Current Limitations ⚠️
 
 **Accuracy Gap**:
 ```
 Target Accuracy:  60-80% (0.60-0.80 R²)
-Current Best:     3.41% (0.0341 R²)  ← BAEI with Gradient Boosting
-Gap:              ~57% missing
+Current Best:     0.44% (0.0044 R²)  ← NDWI with Ridge Regression
+Gap:              ~60% missing
 ```
 
 **Why Accuracy is Low**:
@@ -236,7 +242,7 @@ Gap:              ~57% missing
 **Comparison with Literature**:
 - Deep learning (CNN+LSTM) with multi-source data: 60-80%
 - Traditional ML with multi-source data: 40-60%
-- Temporal patterns only (this study): 1-3%
+- Temporal patterns only (this study): 0.2-0.4%
 
 ### Implications for Research
 
@@ -340,17 +346,17 @@ print(f"5. Gap to Target (60%): {0.60 - model_best:.4f} ({(0.60-model_best)/0.60
 - Climate data (ERA5): +15-20% accuracy
 - Topography (SRTM DEM): +5-10% accuracy
 - Raw spectral bands (not indices): +5-10% accuracy
-- → Estimated improvement: 1.3% → 30-40%
+- → Estimated improvement: 0.4% → 30-40%
 
 **Option 2: Deep Learning** (High effort)
 - LSTM for temporal sequences: +10-15% accuracy
 - Spatial-temporal CNN: +10-15% accuracy
 - Attention mechanisms: +5-10% accuracy
-- → Estimated improvement: 1.3% → 35-45%
+- → Estimated improvement: 0.4% → 35-45%
 
 **Option 3: Multi-Source + Deep Learning** (Highest effort)
 - All of the above combined
-- → Estimated improvement: 1.3% → 60-70% ✅ Target achieved
+- → Estimated improvement: 0.4% → 60-70% ✅ Target achieved
 
 ### Realistic Timeline
 - Current status: ✅ Complete (baseline established)
@@ -381,9 +387,9 @@ print(f"5. Gap to Target (60%): {0.60 - model_best:.4f} ({(0.60-model_best)/0.60
 ## 🚀 Next Steps
 
 1. **For immediate use**:
-   - Use Gradient Boosting with 2014,2016,2018 years
+   - Use Ridge Regression with all 10 years (2013-2022)
    - Select 8 features via consensus method
-   - Expect ~3% R² accuracy
+   - Expect ~0.2-0.4% R² accuracy (very limited)
 
 2. **To improve accuracy**:
    - Add climate data (easiest boost)
